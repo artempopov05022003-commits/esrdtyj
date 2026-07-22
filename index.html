@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Нателла ❤️</title>
+
+<style>
+html,body{
+    margin:0;
+    padding:0;
+    overflow:hidden;
+    background:#000;
+    width:100%;
+    height:100%;
+}
+
+canvas{
+    position:fixed;
+    inset:0;
+    width:100%;
+    height:100%;
+}
+</style>
+
+</head>
+
+<body>
+
+<canvas id="space"></canvas>
+
+<script>
+
+const canvas=document.getElementById("space");
+const ctx=canvas.getContext("2d");
+
+let W,H;
+
+function resize(){
+    W=canvas.width=innerWidth;
+    H=canvas.height=innerHeight;
+}
+
+resize();
+window.addEventListener("resize",resize);
+
+
+
+/* =========================
+   PARTICLES
+========================= */
+
+const particles=[];
+
+const COUNT=3500;
+
+
+class Particle{
+
+constructor(){
+
+this.x=(Math.random()-0.5)*W*3;
+this.y=(Math.random()-0.5)*H*3;
+
+this.z=Math.random()*1000;
+
+this.tx=this.x;
+this.ty=this.y;
+
+this.speed=0.002+Math.random()*0.006;
+
+this.size=Math.random()*2+0.2;
+
+this.alpha=Math.random();
+
+this.color=Math.random()>0.5?
+"255,180,220":
+"255,220,150";
+
+
+this.vx=0;
+this.vy=0;
+
+}
+
+
+update(){
+
+this.x+=this.vx;
+this.y+=this.vy;
+
+
+/* плавное торможение */
+
+this.vx*=0.97;
+this.vy*=0.97;
+
+
+}
+
+
+draw(){
+
+let scale=800/(800+this.z);
+
+let x=W/2+this.x*scale;
+let y=H/2+this.y*scale;
+
+
+ctx.beginPath();
+
+ctx.fillStyle=
+rgba(${this.color},${this.alpha});
+
+ctx.shadowBlur=15;
+ctx.shadowColor=
+rgba(${this.color},1);
+
+
+ctx.arc(
+x,
+y,
+this.size*scale,
+0,
+Math.PI*2
+);
+
+ctx.fill();
+
+}
+
+}
+
+
+
+for(let i=0;i<COUNT;i++){
+
+particles.push(
+new Particle()
+);
+
+}
+
+
+
+/* =========================
+   ЗВЁЗДНОЕ НЕБО
+========================= */
+
+
+const stars=[];
+
+
+for(let i=0;i<800;i++){
+
+stars.push({
+
+x:Math.random()*W,
+y:Math.random()*H,
+
+r:Math.random()*1.5,
+
+a:Math.random()
+
+});
+
+}
+
+
+function drawStars(){
+
+for(let s of stars){
+
+ctx.beginPath();
+
+ctx.fillStyle=
+rgba(255,255,255,${s.a});
+
+ctx.arc(
+s.x,
+s.y,
+/* =========================
+   СОЗДАНИЕ ИМЕНИ ИЗ ЧАСТИЦ
+========================= */
+
+
+const textCanvas=document.createElement("canvas");
+const textCtx=textCanvas.getContext("2d");
+
+
+textCanvas.width=1200;
+textCanvas.height=400;
+
+
+textCtx.clearRect(
+0,0,
+1200,400
+);
+
+
+textCtx.font=
+"bold 260px Arial";
+
+
+textCtx.textAlign="center";
+textCtx.textBaseline="middle";
+
+
+textCtx.fillStyle="white";
+
+
+textCtx.fillText(
+"Нателла",
+600,
+200
+);
+
+
+
+const imageData=
+textCtx.getImageData(
+0,
+0,
+1200,
+400
+);
+
+
+
+const textPoints=[];
+
+
+for(let y=0;y<400;y+=5){
+
+for(let x=0;x<1200;x+=5){
+
+
+let index=
+(y*1200+x)*4;
+
+
+if(imageData.data[index]>100){
+
+
+textPoints.push({
+
+x:x-600,
+
+y:y-200
+
+});
+
+
+}
+
+
+}
+
+}
+
+
+
+function createName(){
+
+let count=
+Math.min(
+particles.length,
+textPoints.length
+);
+
+
+
+for(let i=0;i<count;i++){
+
+
+let point=
+textPoints[
+i % textPoints.length
+];
+
+
+let p=particles[i];
+
+
+
+let scale=
+0.7;
+
+
+
+p.tx=
+point.x*scale;
+
+
+p.ty=
+point.y*scale;
+
+
+
+let dx=
+p.tx-p.x;
+
+
+let dy=
+p.ty-p.y;
+
+
+
+p.vx=
+dx*0.015;
+
+
+p.vy=
+dy*0.015;
+
+
+p.target=true;
+
+
+p.color=
+"255,170,210";
+
+
+}
+
+
+}
+
+
+
+
+/* плавное удержание формы */
+
+function holdName(){
+
+
+for(let p of particles){
+
+
+if(p.target){
+
+
+p.x+=
+(p.tx-p.x)*0.04;
+
+
+p.y+=
+(p.ty-p.y)*0.04;
+
+
+
+p.alpha=
+0.8+
+Math.sin(Date.now()*0.003+p.x)*0.2;
+
+
+}
+
+
+}
+
+
+}
+
+
+
+
+/* запуск сборки имени */
+
+
+setTimeout(()=>{
+
+createName();
+
+},6000);
+
+
+
+
+/* добавляем в обновление */
+
+const oldUpdate=Particle.prototype.update;
+
+
+Particle.prototype.update=function(){
+
+
+oldUpdate.call(this);
+
+
+if(this.target){
+
+this.x+=
+(this.tx-this.x)*0.02;
+
+
+this.y+=
+(this.ty-this.y)*0.02
+/* =========================
+   СЕРДЦЕ ИЗ ЧАСТИЦ
+========================= */
+
+
+const heartPoints=[];
+
+
+for(let i=0;i<3500;i++){
+
+
+let t=Math.random()*Math.PI*2;
+
+
+let x=
+16*Math.pow(Math.sin(t),3);
+
+
+let y=
+13*Math.cos(t)
+-5*Math.cos(2*t)
+-2*Math.cos(3*t)
+-Math.cos(4*t);
+
+
+
+let depth=
+(Math.random()-0.5)*35;
+
+
+heartPoints.push({
+
+x:x*18,
+y:-y*18,
+z:depth
+
+});
+
+
+}
+
+
+
+
+let heartMode=false;
+let cameraZoom=1;
+
+
+
+function createHeart(){
+
+
+for(let i=0;i<particles.length;i++){
+
+
+let p=particles[i];
+
+let point=
+heartPoints[
+i%heartPoints.length
+];
+
+
+
+p.tx=point.x;
+p.ty=point.y;
+
+
+p.tz=point.z || 0;
+
+
+p.color=
+Math.random()>0.5?
+"255,80,170":
+"255,220,120";
+
+
+
+p.target=true;
+
+
+
+}
+
+
+heartMode=true;
+
+
+}
+
+
+
+
+/* выход частиц из имени */
+
+
+function explodeName(){
+
+
+for(let p of particles){
+
+
+let a=Math.random()*Math.PI*2;
+
+
+let power=
+Math.random()*20+5;
+
+
+p.vx=
+Math.cos(a)*power;
+
+
+p.vy=
+Math.sin(a)*power;
+
+
+p.target=false;
+
+
+}
+
+
+}
+
+
+
+setTimeout(()=>{
+
+
+explodeName();
+
+
+setTimeout(()=>{
+
+createHeart();
+
+},2500);
+
+
+},11000);
+
+
+
+
+
+/* =========================
+   ПУЛЬС СЕРДЦА
+========================= */
+
+
+function animateHeart(){
+
+
+if(!heartMode)
+return;
+
+
+
+let pulse=
+1+
+Math.sin(Date.now()*0.004)*0.04;
+
+
+
+cameraZoom+=
+(1.15-cameraZoom)*0.002;
+
+
+
+for(let p of particles){
+
+
+p.x+=
+(p.tx*pulse-p.x)*0.03;
+
+
+p.y+=
+(p.ty*pulse-p.y)*0.03;
+
+
+
+p.alpha=
+0.85+
+Math.sin(Date.now()*0.006+p.x)*0.15;
+
+
+}
+
+
+}
+
+
+
+/* =========================
+   ПАДАЮЩИЕ ЗВЁЗДЫ
+========================= */
+
+
+const meteors=[];
+
+
+function spawnMeteor(){
+
+
+meteors.push({
+
+x:Math.random()*W,
+
+y:-50,
+
+speed:5+Math.random()*8
+
+});
+
+
+}
+
+
+
+setInterval(spawnMeteor,900);
+
+
+
+function drawMeteors(){
+
+
+for(let m of meteors){
+
+
+ctx.beginPath();
+
+ctx.strokeStyle=
+"rgba(255,255,255,.7)";
+
+ctx.lineWidth=2;
+
+
+ctx.moveTo(
+m.x,
+m.y
+);
+
+
+ctx.lineTo(
+m.x-80,
+m.y+120
+);
+
+
+ctx.stroke();
+
+
+
+m.x-=2;
+
+m.y+=m.speed;
+
+
+}
+
+
+}
+
+
+
+
+
+/* добавляем сердце в кадр */
+
+
+const old
